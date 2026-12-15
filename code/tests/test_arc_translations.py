@@ -2,7 +2,7 @@ import pytest
 import pathlib
 import re
 import pandas as pd
-from bridge.arc.arc_api import ArcApiClient
+from arc.arc_api import ArcApiClient
 
 
 '''
