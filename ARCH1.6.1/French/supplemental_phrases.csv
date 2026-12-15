@@ -1,12 +1,12 @@
 ﻿variable,text
-select,Sélectionnez,,
+select,Sélectionner
 specify,Précisez
-specify_other,Précisez un(e) autre
-specify_other_infection,Précisez une autre infection dont l’individu est suspecté/confirmé avoir
-other_agent,autre(s) agent(s) administré(s) lors de l’hospitalisation ou à la sortie
-select_additional,Sélectionner supplémentaire
-any_additional,Tout supplémentaire
-other,Autre
+specify_other,Spécifiez autre chose
+specify_other_infection,Veuillez préciser toute autre infection dont la présence est suspectée ou confirmée chez cette personne
+other_agent,autres médicaments administrés pendant l'hospitalisation ou à la sortie de l'hôpital
+select_additional,Sélectionnez d'autres éléments
+any_additional,Tout autre
+other,Autres
 units,Unités
 if,Si
-if_completeForm,"Si Oui, complétez le formulaire"
+if_completeForm,"Si oui, veuillez remplir le formulaire"
