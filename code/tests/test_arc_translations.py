@@ -63,6 +63,42 @@ def test_arc_valid_variable_regex(arc_path):
         pytest.fail(f"Variables do not following naming convention regex: {invalid}")
 
 
+def test_arc_variables_exist_in_english(arc_path):
+    """Check all Variable values exist in the English ARCH.csv."""
+    english_arc_path = arc_path.parent.parent / "English" / "ARCH.csv"
+
+    translated_variables = set(
+        pd.read_csv(arc_path, dtype="object", usecols=["Variable"])["Variable"].dropna()
+    )
+    english_variables = set(
+        pd.read_csv(
+            english_arc_path, dtype="object", usecols=["Variable"]
+        )["Variable"].dropna()
+    )
+    missing = sorted(translated_variables - english_variables)
+    if missing:
+        pytest.fail(
+            f"{arc_path} contains Variable values missing from "
+            f"{english_arc_path}: {missing}"
+        )
+
+
+def test_list_first_column_values_are_unique(arc_path):
+    """Check that the first-column values in each Lists CSV are unique."""
+    lists_path = arc_path.parent / "Lists"
+    list_files = sorted(lists_path.rglob("*.csv"))
+
+    duplicates = {}
+    for list_file in list_files:
+        values = pd.read_csv(list_file, dtype="object").iloc[:, 0]
+        repeated = values.notna() & values.str.strip().duplicated(keep=False)
+        if repeated.any():
+            duplicates[str(list_file)] = values[repeated].tolist()
+
+    if duplicates:
+        pytest.fail(f"Lists CSV files have repeated first-column values: {duplicates}")
+
+
 #@pytest.mark.high
 @pytest.mark.parametrize("column", REQUIRED_COLUMNS)
 def test_arc_newline(column, arc_path):
