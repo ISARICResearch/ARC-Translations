@@ -2,7 +2,7 @@ import sys
 import os
 import json
 import re
-from bridge.arc.arc_api import ArcApiClient
+from arc.arc_api import ArcApiClient
 from utils import init_dir
 import translation.ArchTranslation as ArchTranslation, translation.PaperTranslation as PaperTranslation, translation.ListTranslation as ListTranslation
 from translation.GenerateSource import generate_english_source, retrieve_supplemental_phrases

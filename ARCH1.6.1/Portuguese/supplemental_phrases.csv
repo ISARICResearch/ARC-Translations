@@ -1,12 +1,12 @@
-variable,text
+﻿variable,text
 select,Selecionar
 specify,Especifique
-specify_other,Especifique outro(a)
-specify_other_infection,Especifique outra infecção que o indivíduo é suspeito/confirmado ter
-other_agent,outros agentes administrados durante a hospitalização ou na alta
-select_additional,Selecionar adicional
-any_additional,Qualquer adicional
-other,Outro(a)
+specify_other,Especifique outra opção
+specify_other_infection,Especifique outras infecções que se suspeita ou se confirmou que o indivíduo tenha
+other_agent,outros medicamentos administrados durante a internação ou na alta hospitalar
+select_additional,Selecione opções adicionais
+any_additional,Quaisquer outros
+other,Outros
 units,Unidades
 if,Se
 if_completeForm,"Se sim, preencha o formulário"
