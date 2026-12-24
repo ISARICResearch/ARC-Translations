@@ -83,6 +83,75 @@ def test_arc_variables_exist_in_english(arc_path):
         )
 
 
+def is_redcap_formula(value):
+    """Return whether an Answer Options value contains a REDCap field reference."""
+    formula_pattern = r"\[[a-z][a-z0-9_]*\]"
+    return isinstance(value, str) and re.search(formula_pattern, value) is not None
+
+
+def test_arc_answer_option_formulas_unchanged_from_english(arc_path):
+    """Check formula-like Answer Options are identical to the English source."""
+    english_arc_path = arc_path.parent.parent / "English" / "ARCH.csv"
+    english_arc = pd.read_csv(
+        english_arc_path, dtype="object", usecols=["Variable", "Answer Options"]
+    )
+    translated_arc = pd.read_csv(
+        arc_path, dtype="object", usecols=["Variable", "Answer Options"]
+    )
+
+    english_formulas = english_arc.loc[
+        english_arc["Answer Options"].map(is_redcap_formula)
+    ].set_index("Variable")["Answer Options"]
+    translated_options = translated_arc.set_index("Variable")["Answer Options"]
+
+    comparison = pd.DataFrame(
+        {
+            "English": english_formulas,
+            "Translated": translated_options.reindex(english_formulas.index),
+        }
+    )
+    changed = comparison["English"].ne(comparison["Translated"])
+    if changed.any():
+        pytest.fail(
+            f"{int(changed.sum())} of {len(comparison)} formula-like Answer Options "
+            "differ from English: "
+            f"{comparison.loc[changed].to_dict(orient='index')}"
+        )
+
+
+def test_arc_form_consistent_with_english(arc_path):
+    """Check variables in one English form share one translated form."""
+    english_arc_path = arc_path.parent.parent / "English" / "ARCH.csv"
+    english_arc = pd.read_csv(
+        english_arc_path, dtype="object", usecols=["Form", "Variable"]
+    )
+    translated_arc = pd.read_csv(
+        arc_path, dtype="object", usecols=["Form", "Variable"]
+    )
+
+    english_forms = english_arc.drop_duplicates("Variable").set_index("Variable")[
+        "Form"
+    ]
+    translated_arc["English Form"] = translated_arc["Variable"].map(english_forms)
+    translated_arc = translated_arc.dropna(subset=["English Form"])
+
+    inconsistent = translated_arc.groupby("English Form")["Form"].nunique(
+        dropna=False
+    )
+    inconsistent = inconsistent[inconsistent > 1]
+    if not inconsistent.empty:
+        details = {
+            form: translated_arc.loc[
+                translated_arc["English Form"].eq(form), ["Variable", "Form"]
+            ].to_dict(orient="records")
+            for form in inconsistent.index
+        }
+        pytest.fail(
+            "Variables in the same English Form must share one translated Form: "
+            f"{details}"
+        )
+
+
 def test_list_first_column_values_are_unique(arc_path):
     """Check that the first-column values in each Lists CSV are unique."""
     lists_path = arc_path.parent / "Lists"
@@ -125,24 +194,37 @@ def is_valid_redcap_field_options(s: str) -> bool:
 
         # Must contain at least one comma
         if option.count(",") < 1:
-            print("< 1 comma", s)
             return False
 
         code, label = option.split(",", 1)
         code = code.strip()
         label = label.strip()
 
-        # Code must be non-empty
-        if not code:
-            print("code empty")
-            return False
-
-        # Label must be non-empty
-        if not label:
-            print("field empty")
+        # Codes must be numeric and labels must be non-empty.
+        if not re.fullmatch(r"[0-9]+", code) or not label:
             return False
 
     return True
+
+
+def test_arc_answer_options_use_numeric_codes_and_labels(arc_path):
+    """Check each non-formula option uses the format 'number, term'."""
+    arc = pd.read_csv(
+        arc_path, dtype="object", usecols=["Variable", "Answer Options"]
+    )
+    answer_options = arc["Answer Options"]
+    valid = (
+        answer_options.isna()
+        | answer_options.map(is_redcap_formula)
+        | answer_options.map(is_valid_redcap_field_options)
+    )
+    invalid = arc.loc[~valid].set_index("Variable")["Answer Options"]
+    if not invalid.empty:
+        pytest.fail(
+            f"{len(invalid)} Answer Options field(s) contain options not in "
+            f"'number, term' format: {invalid.to_dict()}"
+        )
+
 
 '''
 
